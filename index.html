@@ -222,26 +222,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       background: var(--postcard-stripes) top / 100% 8px no-repeat, var(--postcard-stripes) bottom / 100% 8px no-repeat, #fffdf7;
     }
     .close { position: absolute; top: 5px; right: 7px; width: 44px; height: 44px; border: 0; border-radius: 10px; color: var(--ink); background: transparent; font-size: 1.6rem; line-height: 1; }
-    .result-art { position: relative; width: min(100%, 87dvh, 355px); margin: 0 auto 13px; }
-    .result-family {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      grid-template-areas: ". first first second second third third ." "fourth fourth fifth fifth dog dog sixth sixth";
-      align-items: end;
-      padding: 0;
-      margin: 0 auto;
-      list-style: none;
-    }
-    .result-family .person:nth-child(1) { grid-area: first; }
-    .result-family .person:nth-child(2) { grid-area: second; }
-    .result-family .person:nth-child(3) { grid-area: third; }
-    .result-family .person:nth-child(4) { grid-area: fourth; }
-    .result-family .person:nth-child(5) { grid-area: fifth; }
-    .result-family .person:nth-child(6) { grid-area: sixth; }
-    .result-family .snowman { width: min(100%, 88px); }
-    .result-family .person-name { padding-inline: 2px; }
-    .result-dog-portrait { grid-area: dog; }
-    .result-dog { display: block; width: min(100%, 92px); height: auto; margin: 0 auto; }
+    .result-art { position: relative; width: min(100%, 240px); margin: 0 auto 12px; }
+    .result-portrait { width: min(100%, 34dvh, 124px); aspect-ratio: 1; margin: 0 auto 4px; }
+    .result-portrait .snowman { width: 100%; }
     .tree-light {
       position: absolute;
       left: var(--x);
@@ -257,8 +240,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       0%, 100% { opacity: .24; transform: translate(-50%, -50%) scale(.75); }
       46% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
     }
-    .result-label { margin-bottom: 5px; color: var(--red); font-size: .88rem; font-weight: 750; }
     .result-name { min-height: 1.14em; line-height: 1.14; color: var(--pine); font-family: "Nanum Myeongjo", "AppleMyungjo", Batang, Georgia, serif; font-size: clamp(2.2rem, 9vw, 3.25rem); overflow-wrap: anywhere; }
+    .result-note { color: var(--red); font-size: .9rem; line-height: 1.5; text-wrap: balance; }
 
     @media (min-width: 640px) {
       .wrap { width: min(calc(100% - 64px), 974px); }
@@ -342,18 +325,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
   </div>
 
-  <dialog id="result" aria-labelledby="result-label">
+  <dialog id="result" aria-label="마니또 결과">
     <div class="result-card">
       <button class="close" type="button" aria-label="결과 닫기" id="close" autofocus>×</button>
       <figure class="result-art">
-        <ul class="result-family" id="result-family" aria-label="눈사람과 강아지 가족사진"></ul>
+        <div class="result-portrait" aria-hidden="true"><span class="snowman" id="result-snowman" hidden></span></div>
         <span class="tree-light" aria-hidden="true" style="--x: 11%; --y: 18%; --light: #e45b53; --delay: -.2s"></span>
         <span class="tree-light" aria-hidden="true" style="--x: 8%; --y: 36%; --light: #f4a339; --delay: -.9s"></span>
         <span class="tree-light" aria-hidden="true" style="--x: 90%; --y: 19%; --light: #66af66; --delay: -1.4s"></span>
         <span class="tree-light" aria-hidden="true" style="--x: 94%; --y: 38%; --light: #e45b53; --delay: -1.85s"></span>
+        <figcaption class="result-name" id="result-name" role="status" aria-atomic="true"></figcaption>
       </figure>
-      <p class="result-label" id="result-label">내가 선물 줄 사람</p>
-      <div role="status" aria-atomic="true"><h2 class="result-name" id="result-name"></h2></div>
+      <p class="result-note">선물은 10만원 이하, 꼭 예쁘게 포장해서 준비 해주세요.</p>
     </div>
   </dialog>
 
@@ -529,18 +512,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function showResult(name, startedAt = performance.now()) {
-      const dog = document.querySelector('.room-dog').cloneNode();
-      dog.className = 'result-dog';
-      const dogPortrait = document.createElement('li');
-      dogPortrait.className = 'result-dog-portrait';
-      dogPortrait.append(dog);
-      get('result-family').replaceChildren(...slots.map(slot => slot.cloneNode(true)), dogPortrait);
+      const slot = slots.find(slot => slot.querySelector('.person-name').textContent === name);
+      const resultSnowman = get('result-snowman');
       const resultName = get('result-name');
+      resultSnowman.hidden = true;
       resultName.textContent = '';
       result.showModal();
       const remaining = Math.max(0, 1000 - (performance.now() - startedAt));
       resultTimer = window.setTimeout(() => {
-        if (result.open) resultName.textContent = name;
+        if (!result.open) return;
+        if (slot) {
+          resultSnowman.style.backgroundPosition = getComputedStyle(slot.querySelector('.snowman')).backgroundPosition;
+          resultSnowman.hidden = false;
+        }
+        resultName.textContent = name;
       }, remaining);
     }
 
@@ -556,6 +541,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     get('close').addEventListener('click', () => result.close());
     result.addEventListener('close', () => {
       window.clearTimeout(resultTimer);
+      get('result-snowman').hidden = true;
       get('result-name').textContent = '';
     });
 
