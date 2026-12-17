@@ -215,16 +215,50 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     dialog { width: min(calc(100% - 32px), 420px); max-height: calc(100% - 32px); padding: 0; border: 1px solid var(--line); border-radius: 24px; color: var(--ink); background: #fcfcfb; box-shadow: 0 22px 80px #263a2c4d; }
     dialog::backdrop { background: #22362bcc; }
-    .result-card { padding: 33px 24px 22px; text-align: center; }
+    .result-card {
+      padding: 34px 20px 25px;
+      text-align: center;
+      --postcard-stripes: repeating-linear-gradient(90deg, #f6e0dd 0 5px, #faefec 5px 9px, #b9c7ad 9px 11px, #fcf8f0 11px 15px, #c9767559 15px 17px, #f8e8e3 17px 23px);
+      background: var(--postcard-stripes) top / 100% 8px no-repeat, var(--postcard-stripes) bottom / 100% 8px no-repeat, #fffdf7;
+    }
     .close { position: absolute; top: 5px; right: 7px; width: 44px; height: 44px; border: 0; border-radius: 10px; color: var(--ink); background: transparent; font-size: 1.6rem; line-height: 1; }
-    .envelope { position: relative; display: grid; width: min(74%, 237px); min-height: 123px; margin: 12px auto 25px; place-items: center; overflow: hidden; border: 1px solid #e2c28f; border-radius: 10px; color: #fff7e5; background: linear-gradient(29deg, #efd8ae 49.5%, #e3c394 50%, transparent 50.5%), linear-gradient(-29deg, #ead1a4 49.5%, #e4c89e 50%, #f1debb 50.5%); }
-    .envelope::before { content: ""; position: absolute; inset: 0; background: #f9e8c7; clip-path: polygon(0 0, 100% 0, 50% 67%); }
-    .envelope::after { content: "✦"; position: absolute; top: 46%; display: grid; width: 41px; height: 41px; place-items: center; border: 3px double #e9aca2; border-radius: 50%; color: #ffe6c0; background: #a52f32; font-size: 1rem; }
-    .envelope:hover { border-color: #b67d51; }
-    .result-label { margin-bottom: 7px; color: var(--red); font-size: .83rem; font-weight: 750; }
-    .result-name { color: var(--pine); font-family: "Nanum Myeongjo", "AppleMyungjo", Batang, Georgia, serif; font-size: clamp(2.2rem, 9vw, 3.25rem); overflow-wrap: anywhere; }
-    .result-card .primary { margin-top: 20px; }
-    .result-card .form-copy { margin: 7px 0 0; }
+    .result-art { position: relative; width: min(100%, 87dvh, 355px); margin: 0 auto 13px; }
+    .result-family {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-areas: ". first first second second third third ." "fourth fourth fifth fifth dog dog sixth sixth";
+      align-items: end;
+      padding: 0;
+      margin: 0 auto;
+      list-style: none;
+    }
+    .result-family .person:nth-child(1) { grid-area: first; }
+    .result-family .person:nth-child(2) { grid-area: second; }
+    .result-family .person:nth-child(3) { grid-area: third; }
+    .result-family .person:nth-child(4) { grid-area: fourth; }
+    .result-family .person:nth-child(5) { grid-area: fifth; }
+    .result-family .person:nth-child(6) { grid-area: sixth; }
+    .result-family .snowman { width: min(100%, 88px); }
+    .result-family .person-name { padding-inline: 2px; }
+    .result-dog-portrait { grid-area: dog; }
+    .result-dog { display: block; width: min(100%, 92px); height: auto; margin: 0 auto; }
+    .tree-light {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: 19px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffdf0 0 8%, var(--light) 21%, transparent 68%);
+      filter: drop-shadow(0 0 7px var(--light));
+      animation: lights-twinkle 2.1s ease-in-out var(--delay) infinite;
+    }
+    @keyframes lights-twinkle {
+      0%, 100% { opacity: .24; transform: translate(-50%, -50%) scale(.75); }
+      46% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    }
+    .result-label { margin-bottom: 5px; color: var(--red); font-size: .88rem; font-weight: 750; }
+    .result-name { min-height: 1.14em; line-height: 1.14; color: var(--pine); font-family: "Nanum Myeongjo", "AppleMyungjo", Batang, Georgia, serif; font-size: clamp(2.2rem, 9vw, 3.25rem); overflow-wrap: anywhere; }
 
     @media (min-width: 640px) {
       .wrap { width: min(calc(100% - 64px), 974px); }
@@ -259,6 +293,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     @media (prefers-reduced-motion: reduce) {
       .flake { animation: none; top: var(--rest); opacity: .4; }
+      .tree-light { animation: none; transform: translate(-50%, -50%); opacity: .72; }
     }
   </style>
 </head>
@@ -307,20 +342,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
   </div>
 
-  <dialog id="result" aria-labelledby="result-title">
+  <dialog id="result" aria-labelledby="result-label">
     <div class="result-card">
-      <button class="close" type="button" aria-label="결과 닫기" id="close">×</button>
-      <div id="sealed">
-        <button type="button" class="envelope" id="envelope" aria-label="봉투 열기"></button>
-        <h2 id="result-title">내 마니또 봉투</h2>
-        <p class="form-copy">봉투를 눌러 선물 상대를 확인해요.</p>
-        <button class="primary" type="button" id="open">봉투 열기</button>
-      </div>
-      <div id="opened" hidden>
-        <p class="result-label" id="result-label" tabindex="-1">내가 선물을 줄 사람</p>
-        <h2 class="result-name" id="result-name"></h2>
-        <button class="primary" type="button" id="hide">결과 가리기</button>
-      </div>
+      <button class="close" type="button" aria-label="결과 닫기" id="close" autofocus>×</button>
+      <figure class="result-art">
+        <ul class="result-family" id="result-family" aria-label="눈사람과 강아지 가족사진"></ul>
+        <span class="tree-light" aria-hidden="true" style="--x: 11%; --y: 18%; --light: #e45b53; --delay: -.2s"></span>
+        <span class="tree-light" aria-hidden="true" style="--x: 8%; --y: 36%; --light: #f4a339; --delay: -.9s"></span>
+        <span class="tree-light" aria-hidden="true" style="--x: 90%; --y: 19%; --light: #66af66; --delay: -1.4s"></span>
+        <span class="tree-light" aria-hidden="true" style="--x: 94%; --y: 38%; --light: #e45b53; --delay: -1.85s"></span>
+      </figure>
+      <p class="result-label" id="result-label">내가 선물 줄 사람</p>
+      <div role="status" aria-atomic="true"><h2 class="result-name" id="result-name"></h2></div>
     </div>
   </dialog>
 
@@ -347,7 +380,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return slot;
     });
     get('roster').replaceChildren(...slots);
-    let recipient;
+    let resultTimer;
 
     function fitPage() {
       const useVisual = visual && visual.scale <= 1.05;
@@ -468,8 +501,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       renderStatus();
       try {
         if (checking) {
+          const startedAt = performance.now();
           const { recipient } = await call('result', { name, pin });
-          showEnvelope(recipient);
+          showResult(recipient, startedAt);
         } else {
           acceptStatus(await call('join', { name, pin }));
           if (!current.drawn) nameField.value = '';
@@ -494,21 +528,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       showFeedback(messages.room, true);
     }
 
-    function showEnvelope(name) {
-      recipient = name;
-      get('sealed').hidden = false;
-      get('opened').hidden = true;
-      result.setAttribute('aria-labelledby', 'result-title');
+    function showResult(name, startedAt = performance.now()) {
+      const dog = document.querySelector('.room-dog').cloneNode();
+      dog.className = 'result-dog';
+      const dogPortrait = document.createElement('li');
+      dogPortrait.className = 'result-dog-portrait';
+      dogPortrait.append(dog);
+      get('result-family').replaceChildren(...slots.map(slot => slot.cloneNode(true)), dogPortrait);
+      const resultName = get('result-name');
+      resultName.textContent = '';
       result.showModal();
-      get('open').focus();
-    }
-
-    function openEnvelope() {
-      get('result-name').textContent = recipient;
-      get('sealed').hidden = true;
-      get('opened').hidden = false;
-      result.setAttribute('aria-labelledby', 'result-label result-name');
-      get('result-label').focus();
+      const remaining = Math.max(0, 1000 - (performance.now() - startedAt));
+      resultTimer = window.setTimeout(() => {
+        if (result.open) resultName.textContent = name;
+      }, remaining);
     }
 
     password.addEventListener('input', () => {
@@ -520,13 +553,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (nameField.validity.valid) password.focus();
     });
     get('toggle-password').addEventListener('click', () => showPassword(password.type === 'password'));
-    get('envelope').addEventListener('click', openEnvelope);
-    get('open').addEventListener('click', openEnvelope);
     get('close').addEventListener('click', () => result.close());
-    get('hide').addEventListener('click', () => result.close());
     result.addEventListener('close', () => {
+      window.clearTimeout(resultTimer);
       get('result-name').textContent = '';
-      recipient = undefined;
     });
 
     renderStatus();
